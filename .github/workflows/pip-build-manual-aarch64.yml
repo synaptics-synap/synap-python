@@ -11,12 +11,19 @@ jobs:
         include:
           - python-ver: "3.10"
             python-dev-ver: "3.10.15"
+            python-dev-release: "0.0.7"
           - python-ver: "3.11"
             python-dev-ver: "3.11.10"
+            python-dev-release: "0.0.7"
           - python-ver: "3.12"
             python-dev-ver: "3.12.7"
+            python-dev-release: "0.0.7"
           - python-ver: "3.13"
             python-dev-ver: "3.13.0"
+            python-dev-release: "0.0.7"
+          - python-ver: "3.14"
+            python-dev-ver: "3.14.0b4"
+            python-dev-release: "0.0.9"
   
     env:
       TARGET_ARCH: aarch64
@@ -25,7 +32,7 @@ jobs:
       DIST_DIR: ${{ github.workspace }}/dist
       TOOLCHAIN_URL: "https://developer.arm.com/-/media/Files/downloads/gnu/11.3.rel1/binrel/arm-gnu-toolchain-11.3.rel1-x86_64-aarch64-none-linux-gnu.tar.xz"
       TOOLCHAIN_DIR:  ${{ github.workspace }}/build/toolchain
-      PYTHON_DEV_URL: "https://github.com/tttapa/python-dev/releases/download/0.0.7/python-dev-${{ matrix.python-dev-ver }}-aarch64-rpi3-linux-gnu.tar.gz"
+      PYTHON_DEV_URL: "https://github.com/tttapa/python-dev/releases/download/${{ matrix.python-dev-release }}/python-dev-${{ matrix.python-dev-ver }}-aarch64-rpi3-linux-gnu.tar.gz"
       PYTHON_DEV_DIR:  ${{ github.workspace }}/build/python-${{ matrix.python-dev-ver }}-dev
 
     steps:
