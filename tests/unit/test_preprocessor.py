@@ -183,16 +183,28 @@ def test_preprocessor_assign_image(sample_network, sample_image_jpg):
     preprocessor.assign(sample_network.inputs, sample_image_jpg)
     assert not np.allclose(inp.to_numpy(), init_data)
 
-def test_preprocessor_assign_numpy(sample_network, sample_image_jpg, sample_image_props):
-    """Test Preprocessor assign with numpy array"""
-    inp = sample_network.inputs[0]
-    inp_w, inp_h = (inp.shape[2], inp.shape[1]) if inp.layout == Layout.nhwc else (inp.shape[3], inp.shape[2])
-    inp.assign(np.zeros(inp.shape, dtype=inp.data_type.np_type()))
+@pytest.mark.parametrize("model_name", [
+    "yolov8s-640x384-uint8.synap",
+    "yolov8s-pose-640x352-uint8.synap",
+])
+def test_preprocessor_assign_numpy(model_name, sample_image_jpg):
+    """Resize an NHWC image for NHWC and NCHW model inputs."""
+    network = Network(f"tests/data/models/{model_name}")
+    inp = network.inputs[0]
+    zeros = np.zeros(inp.shape, dtype=inp.data_type.np_type())
+    inp.assign(zeros)
     init_data = inp.to_numpy()
     preprocessor = Preprocessor()
-    image = cv2.resize(cv2.imread(sample_image_jpg), (inp_w, inp_h))[np.newaxis, :]
-    preprocessor.assign(sample_network.inputs, image, sample_image_props["layout"])
-    assert not np.allclose(inp.to_numpy(), init_data)
+    image = cv2.imread(sample_image_jpg)
+    raw_image = InputData(image.tobytes(), InputType.image_8bits, Shape([1, *image.shape]), Layout.nhwc)
+    preprocessor.assign(network.inputs, raw_image)
+    expected = inp.to_numpy()
+    assert not np.allclose(expected, init_data)
+
+    for data in (image, image[np.newaxis], np.asfortranarray(image)):
+        inp.assign(zeros)
+        preprocessor.assign(network.inputs, data, Layout.nhwc)
+        np.testing.assert_array_equal(inp.to_numpy(), expected)
 
 
 def test_preprocessor_assign_numpy_deprecated(sample_network, sample_image_jpg, sample_image_props):
@@ -202,7 +214,7 @@ def test_preprocessor_assign_numpy_deprecated(sample_network, sample_image_jpg, 
     inp.assign(np.zeros(inp.shape, dtype=inp.data_type.np_type()))
     init_data = inp.to_numpy()
     preprocessor = Preprocessor()
-    image = cv2.resize(cv2.imread(sample_image_jpg), (inp_w, inp_h))[np.newaxis, :]
+    image = cv2.resize(cv2.imread(sample_image_jpg), (inp_w, inp_h))
     with pytest.warns(DeprecationWarning) as rec:
         preprocessor.assign(sample_network.inputs, image, sample_image_props["shape"], sample_image_props["layout"])
     assert len(rec) == 1

@@ -20,3 +20,4 @@ _build
 CMakeLists.txt.user
 docs/html
 *TODO*
+tmp/

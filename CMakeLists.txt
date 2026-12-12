@@ -71,3 +71,34 @@ install(TARGETS ${TARGET_NAME}
     COMPONENT python_modules
     DESTINATION ${PY_BUILD_CMAKE_IMPORT_NAME}
 )
+
+if(PY_BUILD_CMAKE_IMPORT_NAME)
+    execute_process(
+        COMMAND "${PY_BUILD_CMAKE_BUILD_PYTHON_INTERPRETER}" -c [=[
+from importlib.metadata import distribution
+
+pybind11 = distribution("pybind11")
+license_file = next(
+    (path for path in pybind11.files or ()
+     if path.name == "LICENSE" and path.parts[0].endswith(".dist-info")),
+    None,
+)
+if license_file is None:
+    raise SystemExit("Missing license file in the pybind11 build dependency")
+print(license_file.read_text(encoding="utf-8"), end="")
+]=]
+        OUTPUT_VARIABLE PYBIND11_LICENSE
+        COMMAND_ERROR_IS_FATAL ANY
+    )
+    file(READ "${FRAMEWORK_DIR}/lib/stb/LICENSE" STB_LICENSE)
+    set(THIRD_PARTY_NOTICES "${CMAKE_CURRENT_BINARY_DIR}/THIRD_PARTY_NOTICES.txt")
+    file(WRITE "${THIRD_PARTY_NOTICES}"
+        "pybind11\n\n${PYBIND11_LICENSE}\n\n"
+        "stb\n\n${STB_LICENSE}"
+    )
+    install(FILES "${THIRD_PARTY_NOTICES}"
+        DESTINATION ${PY_BUILD_CMAKE_IMPORT_NAME}
+        COMPONENT python_modules
+        EXCLUDE_FROM_ALL
+    )
+endif()

@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright © 2019 Synaptics Incorporated.
 
 #include <algorithm>
+#include <limits>
 #include <memory>
 #include <string>
 #include "synap/input_data.hpp"
@@ -11,8 +12,6 @@
 #include "export_tensor.hpp"
 #include "export_docstrings.hpp"
 
-#include <pybind11/pybind11.h>
-#include <pybind11/numpy.h>
 #include <pybind11/stl.h>
 
 namespace py = pybind11;
@@ -254,12 +253,28 @@ static void export_preprocessor(py::module_& m)
     )
     .def(
         "assign",
-        [](const PreprocessorWrapper& self, const TensorsWrapper& tw, py::array_t<uint8_t> data, Layout layout, size_t input_index) -> Rect {
-            py::buffer_info info = data.request();
-            const uint8_t* buffer = static_cast<const uint8_t*>(info.ptr);
-            size_t buffer_size = info.size;
-            Shape buffer_shape(info.shape.begin(), info.shape.end());
-            return self.assign(*tw.tensors, buffer, buffer_size, buffer_shape, layout, input_index);
+        [](const PreprocessorWrapper& self, const TensorsWrapper& tw, py::array_t<uint8_t, py::array::c_style | py::array::forcecast> data, Layout layout, size_t input_index) -> Rect {
+            Tensor& t = (*tw.tensors)[input_index];
+            const bool single_image = layout != Layout::none && t.dimensions().n == 1;
+            if (!single_image) {
+                validate_input(t, data);
+            }
+
+            Shape buffer_shape;
+            for (py::ssize_t axis = 0; axis < data.ndim(); ++axis) {
+                const auto dim = data.shape(axis);
+                if (dim <= 0 || dim > std::numeric_limits<int32_t>::max()) {
+                    throw std::invalid_argument("Invalid input dimension");
+                }
+                buffer_shape.push_back(static_cast<int32_t>(dim));
+            }
+            if (buffer_shape.size() + 1 == t.shape().size()) {
+                buffer_shape.insert(buffer_shape.begin(), 1);
+            }
+            if (single_image && (buffer_shape.size() != 4 || buffer_shape[0] != 1)) {
+                throw std::invalid_argument("Expected a 3D image or a 4D image with batch size 1");
+            }
+            return self.assign(*tw.tensors, data.data(), data.nbytes(), std::move(buffer_shape), layout, input_index);
         },
         py::arg("inputs"),
         py::arg("data"),

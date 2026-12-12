@@ -65,6 +65,7 @@ fi
 
 if [[ "$HOST_ARCH" != "$TARGET_ARCH" && "$x86_64" != true ]]; then
     CROSSCOMPILE=true
+    PY_DEV_RELEASE="0.0.7"
 
     if [[ "$PY_VER_DOT" == "3.10" ]]; then
         PY_DEV_VER="${PY_VER_DOT}.15"
@@ -74,12 +75,15 @@ if [[ "$HOST_ARCH" != "$TARGET_ARCH" && "$x86_64" != true ]]; then
         PY_DEV_VER="${PY_VER_DOT}.7"
     elif [[ "$PY_VER_DOT" == "3.13" ]]; then
         PY_DEV_VER="${PY_VER_DOT}.0"
+    elif [[ "$PY_VER_DOT" == "3.14" ]]; then
+        PY_DEV_VER="${PY_VER_DOT}.0b4"
+        PY_DEV_RELEASE="0.0.9"
     else
         echo "Error: Unsupported python version '$PY_VER_DOT'."
         exit 1
     fi
 
-    PYTHON_DEV_URL="https://github.com/tttapa/python-dev/releases/download/0.0.7/python-dev-${PY_DEV_VER}-aarch64-rpi3-linux-gnu.tar.gz"
+    PYTHON_DEV_URL="https://github.com/tttapa/python-dev/releases/download/${PY_DEV_RELEASE}/python-dev-${PY_DEV_VER}-aarch64-rpi3-linux-gnu.tar.gz"
     TOOLCHAIN_URL="https://developer.arm.com/-/media/Files/downloads/gnu/11.3.rel1/binrel/arm-gnu-toolchain-11.3.rel1-x86_64-aarch64-none-linux-gnu.tar.xz"
     TOOLCHAIN_DIR="$BUILD_DIR/toolchain"
     PYTHON_DEV_DIR="$BUILD_DIR/python-${PY_DEV_VER}-dev"
