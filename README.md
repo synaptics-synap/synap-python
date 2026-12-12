@@ -98,6 +98,11 @@ To build the Python wheel, run:
 ```
 Use `--verbose` for detailed build steps and `--clean` for a clean build.
 
+The x86_64-to-aarch64 build uses CPython development archives provided by
+[tttapa/python-dev](https://github.com/tttapa/python-dev/releases). See
+[Build and development dependencies](docs/build-dependencies.md) for upstream
+credits and the licenses included in distributions.
+
 The build process generates a wheel file stored in the dist folder. The output should resemble the following:
 
 ```sh
