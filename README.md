@@ -6,7 +6,7 @@ SyNAP-Python-API
 
 [![Documentation](https://img.shields.io/badge/docs-latest-brightgreen.svg?style=flat)](https://developer.synaptics.com/)
 [![python](https://img.shields.io/badge/python-3.10-brightgreen)](https://www.python.org/downloads/release/python-3123/)
-[![version](https://img.shields.io/badge/release-0.9.0-yellow)](https://github.com/synaptics-synap/synap-python/releases)
+[![version](https://img.shields.io/badge/release-0.9.1-yellow)](https://github.com/synaptics-synap/synap-python/releases)
 [![license](https://img.shields.io/badge/license-Apache%202-blue)](./LICENSE)
 
 [Hardware](https://www.synaptics.com/products/embedded-processors/astra-machina-foundation-series)&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;[Models](https://developer.synaptics.com/models?operator=AND)&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;[Documentation](https://developer.synaptics.com/)
@@ -51,15 +51,22 @@ The SyNAP Python API provides access to the following classes and functions:
 - `Rect`
 - `Shape`
 
-## Building the Python Wheel
+## Installation
 
+### Install directly from PyPI
+Use `pip` to install the latest version:
+```
+pip install synap-python
+```
+
+### Build from source
 Follow the steps below to set up your development environment and build the Python wheel. You can build this on a Linux machine, WSL2, or locally on the Astra board.
 
-### **Prerequisites**
+#### Prerequisites
 
 Ensure you have necessary build dependencies installed:
 
-#### **Linux/WSL2**
+##### Linux/WSL2
 
 ```sh
 sudo apt update
@@ -67,15 +74,15 @@ sudo apt install python3.10 python3.10-venv python3.10-dev
 sudo apt install -y build-essential cmake ninja-build
 ```
 
-#### **Astra**
+##### Astra
 
-The [`python3-dev` debian package](https://synaptics-synap.github.io/examples-prebuilts/packages/python3-dev_3.10.13-r0_arm64.deb) for Astra is required. Install with:
+The `python3-dev` debian package for Astra is required. Install with:
 ```sh
 wget https://synaptics-synap.github.io/examples-prebuilts/packages/python3-dev_3.10.13-r0_arm64.deb
 dpkg -i python3-dev_3.10.13-r0_arm64.deb
 ```
 
-### **Setup Virtual Environment**
+#### Setup Virtual Environment
 
 Create and activate a virtual environment to manage dependencies:
 
@@ -84,17 +91,22 @@ python3.10 -m venv venv
 source venv/bin/activate
 ```
 
-### **Build Package**:
-To build the Python wheel, just run:
+#### Build Package
+To build the Python wheel, run:
 ```sh
 ./build.sh 
 ```
 Use `--verbose` for detailed build steps and `--clean` for a clean build.
 
+The x86_64-to-aarch64 build uses CPython development archives provided by
+[tttapa/python-dev](https://github.com/tttapa/python-dev/releases). See
+[Build and development dependencies](docs/build-dependencies.md) for upstream
+credits and the licenses included in distributions.
+
 The build process generates a wheel file stored in the dist folder. The output should resemble the following:
 
 ```sh
-Successfully built synap_python-0.9.0-cp310-cp310-manylinux_2_35_aarch64.whl
+Successfully built synap_python-0.9.1-cp310-cp310-manylinux_2_35_aarch64.whl
 Building Python extensions ... Success!
 Build completed successfully, wheel located at /home/../synap-python/dist/
 ```

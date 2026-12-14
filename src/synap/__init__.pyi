@@ -328,4 +328,4 @@ def synap_version() -> types.SynapVersion:
             :return: The SyNAP framework version.
             :rtype: SynapVersion
     """
-__version__: str = '0.9.0'
+__version__: str = '0.9.1'
